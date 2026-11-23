@@ -100,6 +100,21 @@ class PayloadsViewModel @Inject constructor(
         }
     }
 
+    fun toggleMessageSelection(messageId: Long){
+        val currentSelection = _selectedMessageIds.value
+
+        _selectedMessageIds.value =
+            if (messageId in currentSelection){
+                currentSelection - messageId
+            } else {
+                currentSelection + messageId
+            }
+    }
+
+    fun clearSelectedMessages(){
+        _selectedMessageIds.value = emptySet()
+    }
+
     val pageSize = 50
     val prefetchDistance = 3 * pageSize
     val enablePlaceholder = true
