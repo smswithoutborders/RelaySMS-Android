@@ -29,6 +29,8 @@ import uniffi.relaysms_spec_payload.V1ContentCategories
 class PayloadsViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
 ): ViewModel() {
+    private val _selectedMessageIds = MutableStateFlow<Set<Long>>(emptySet())
+    val selectedMessageIds: StateFlow<Set<Long>> = _selectedMessageIds.asStateFlow()
 
     private var _from = MutableStateFlow("")
     var from: StateFlow<String> = _from.asStateFlow()
