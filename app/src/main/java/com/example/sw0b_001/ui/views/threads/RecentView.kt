@@ -77,6 +77,11 @@ fun RecentView(
     var sendNewMessageRequested by remember { mutableStateOf(false) }
 
     val payloads = payloadsViewModel.uiPayloads.collectAsLazyPagingItems()
+
+    val selectedMessageIds by payloadsViewModel.selectedMessageIds
+        .collectAsStateWithLifecycle()
+    val isSelectionMode = selectedMessageIds.isNotEmpty()
+
     val supportedPlatforms by supportedPlatformsViewModel.get()
         .collectAsStateWithLifecycle(emptyList())
 
