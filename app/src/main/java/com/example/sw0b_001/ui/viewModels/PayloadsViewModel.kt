@@ -115,6 +115,14 @@ class PayloadsViewModel @Inject constructor(
         _selectedMessageIds.value = emptySet()
     }
 
+    fun selectAllMessages(){
+        viewModelScope.launch(Dispatchers.IO) {
+            val messages = db.fetchAll()
+
+            _selectedMessageIds.value = messages.map { it.id }.toSet()
+        }
+    }
+
     val pageSize = 50
     val prefetchDistance = 3 * pageSize
     val enablePlaceholder = true
