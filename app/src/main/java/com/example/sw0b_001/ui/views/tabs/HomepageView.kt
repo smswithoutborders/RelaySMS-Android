@@ -71,6 +71,9 @@ fun HomepageView(
 
     val messages by payloadsViewModel.messages.collectAsStateWithLifecycle()
 
+    val selectedMessageIds by payloadsViewModel.selectedMessageIds.collectAsStateWithLifecycle()
+
+
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
 
     var showAddGatewayClientsModal by remember { mutableStateOf(false) }
@@ -98,12 +101,12 @@ fun HomepageView(
                         isSearchActive = isSearchActive,
                         onToggleSearch = {},
                         onSearchDone = {},
-                        isSelectionMode = tokensViewModel.isSelectionMode,
-                        selectedCount = tokensViewModel.selectedMessagesCount,
+                        isSelectionMode = selectedMessageIds.isNotEmpty(),
+                        selectedCount = selectedMessageIds.size,
                         enableBackup = enableBackup,
-                        onSelectAll = tokensViewModel.onSelectAll,
-                        onDeleteSelected = tokensViewModel.onDeleteSelected,
-                        onCancelSelection = tokensViewModel.onCancelSelection,
+                        onSelectAll = {payloadsViewModel.selectAllMessages()},
+                        onDeleteSelected = {payloadsViewModel.deleteSelectedMessages()},
+                        onCancelSelection = {payloadsViewModel.clearSelectedMessages()},
                         onMenuClickCallback = drawerCallback,
                         showBurgerMenu = showBurgerMenu,
                     )
