@@ -115,6 +115,18 @@ class PayloadsViewModel @Inject constructor(
         _selectedMessageIds.value = emptySet()
     }
 
+    fun deleteSelectedMessages() {
+        viewModelScope.launch(Dispatchers.IO) {
+            val selectedIds = _selectedMessageIds.value
+
+            selectedIds.forEach { messageId ->
+                db.delete(messageId)
+            }
+
+            clearSelectedMessages()
+        }
+    }
+
     fun selectAllMessages(){
         viewModelScope.launch(Dispatchers.IO) {
             val messages = db.fetchAll()
