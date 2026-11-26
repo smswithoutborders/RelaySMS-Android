@@ -110,7 +110,6 @@ class PayloadsViewModel @Inject constructor(
                 currentSelection + messageId
             }
     }
-
     fun clearSelectedMessages(){
         _selectedMessageIds.value = emptySet()
     }
