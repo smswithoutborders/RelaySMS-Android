@@ -33,6 +33,9 @@ interface PayloadsDao {
     @Delete
     fun delete(message: Payloads)
 
+    @Query("DELETE FROM Payloads WHERE id IN (:ids)")
+    fun deleteMulitpleByIds(ids: List<Long>)
+
     @Delete
     fun deleteMultiple(messages: List<Payloads>)
 
