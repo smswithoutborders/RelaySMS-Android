@@ -2,6 +2,7 @@ package com.example.sw0b_001.ui.views.settings
 
 
 import android.content.res.Configuration
+import android.media.RingtoneManager.isDefault
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.layout.Column
@@ -38,13 +39,16 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.afkanerd.smswithoutborders_libsmsmms.extensions.context.getCurrentLocale
+import com.afkanerd.smswithoutborders_libsmsmms.extensions.context.isDefault
 import com.afkanerd.smswithoutborders_libsmsmms.extensions.context.setLocale
 import com.afkanerd.smswithoutborders_libsmsmms.ui.SettingsItem
+import com.afkanerd.smswithoutborders_libsmsmms.ui.getSetDefaultBehaviour
 import com.example.sw0b_001.BuildConfig
 import com.example.sw0b_001.MainActivity
 import com.example.sw0b_001.R
@@ -54,8 +58,10 @@ import com.example.sw0b_001.extensions.context.promptBiometrics
 import com.example.sw0b_001.extensions.context.settingsGetLockDownApp
 import com.example.sw0b_001.extensions.context.settingsGetStoreTokensOnDevice
 import com.example.sw0b_001.extensions.context.settingsSetLockDownApp
+import com.example.sw0b_001.ui.navigation.HomepageScreen
 import com.example.sw0b_001.ui.viewModels.TokensUiState
 import com.example.sw0b_001.ui.viewModels.TokensViewModel
+import com.example.sw0b_001.ui.views.threads.makeDefault
 import io.grpc.StatusRuntimeException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -68,6 +74,9 @@ fun SettingsView(
     activity: MainActivity,
 ) {
     val context = LocalContext.current
+    var isDefaultSmsApp by remember {
+        mutableStateOf(context.isDefault())
+    }
     val inPreviewMode = LocalInspectionMode.current
     val scrollState = rememberScrollState()
 
@@ -95,6 +104,9 @@ fun SettingsView(
             TokensUiState.Loading -> true
             else -> false
         }
+    }
+    val getDefaultPermission = getSetDefaultBehaviour(context) {
+        isDefaultSmsApp = context.isDefault()
     }
 
     Scaffold(
@@ -210,7 +222,21 @@ fun SettingsView(
                 }
             }
 
-//            HorizontalDivider(Modifier.padding(8.dp))
+            Spacer(Modifier.padding(8.dp))
+
+            SettingsItem(
+                itemTitle = stringResource(R.string.set_as_default_sms_app),
+                itemDescription = if (isDefaultSmsApp) {
+                    stringResource(R.string.relay_sms_is_default_sms_app)
+                } else {
+                    stringResource(R.string.set_relay_sms_as_default_description)
+                },
+                enabled = !isDefaultSmsApp && !isLoading,
+            ) {
+                if (!isDefaultSmsApp) {
+                    getDefaultPermission.launch(makeDefault(context))
+                }
+            }
 
             Spacer(Modifier.padding(8.dp))
             Text(
