@@ -29,6 +29,8 @@ import uniffi.relaysms_spec_payload.V1ContentCategories
 class PayloadsViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
 ): ViewModel() {
+    private val _selectedMessageIds = MutableStateFlow<Set<Long>>(emptySet())
+    val selectedMessageIds: StateFlow<Set<Long>> = _selectedMessageIds.asStateFlow()
 
     private var _from = MutableStateFlow("")
     var from: StateFlow<String> = _from.asStateFlow()
@@ -95,6 +97,40 @@ class PayloadsViewModel @Inject constructor(
                 _messageUiState.value = payload
             }
             _isLoading.value = false
+        }
+    }
+
+    fun toggleMessageSelection(messageId: Long){
+        val currentSelection = _selectedMessageIds.value
+
+        _selectedMessageIds.value =
+            if (messageId in currentSelection){
+                currentSelection - messageId
+            } else {
+                currentSelection + messageId
+            }
+    }
+    fun clearSelectedMessages(){
+        _selectedMessageIds.value = emptySet()
+    }
+
+    fun deleteSelectedMessages() {
+        viewModelScope.launch(Dispatchers.IO) {
+            val selectedIds = _selectedMessageIds.value
+
+            selectedIds.forEach { messageId ->
+                db.delete(messageId)
+            }
+
+            clearSelectedMessages()
+        }
+    }
+
+    fun selectAllMessages(){
+        viewModelScope.launch(Dispatchers.IO) {
+            val messages = db.fetchAll()
+
+            _selectedMessageIds.value = messages.map { it.id }.toSet()
         }
     }
 
