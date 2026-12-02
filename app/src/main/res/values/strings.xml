@@ -557,5 +557,7 @@
     <string name="export_crasg_logs_for_debugging_purposes">Export crash logs for debugging purposes</string>
     <string name="wrong_code">Wrong code</string>
     <string name="follow_us">Follow Us</string>
+    <string name="relay_sms_is_default_sms_app">RelaySMS is your default SMS app</string>
+    <string name="set_relay_sms_as_default_description">" Set RelaySMS as your default application for sending and receiving SMS messages."</string>
 
 </resources>
